@@ -1,0 +1,7 @@
+# src/main/resources/application-local.yaml
+# SPRING_PROFILES_ACTIVE=local 일 때만 추가로 읽힘 (내 컴퓨터의 MySQL)
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/umc_movie
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}

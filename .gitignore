@@ -35,3 +35,9 @@ out/
 
 ### VS Code ###
 .vscode/
+
+
+### Secrets (10주차 배포) ###
+*.pem
+.env*
+!.env*.example

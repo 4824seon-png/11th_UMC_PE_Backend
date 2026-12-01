@@ -3,6 +3,7 @@ package com.umc.movie.config;
 
 import com.umc.movie.interceptor.AuthInterceptor;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
@@ -23,10 +24,16 @@ public class WebConfig implements WebMvcConfigurer {
 
     private final AuthInterceptor authInterceptor;
 
+    // 허용 출처를 코드가 아니라 설정(cors.allowed-origins)에서 읽음
+    // ':' 뒤는 기본값 → 설정이 없는 local/test 환경에서는 5173만 허용
+    // 쉼표로 여러 개 적으면 배열로 들어옴 (예: http://localhost:5173,https://front.example.com)
+    @Value("${cors.allowed-origins:http://localhost:5173}")
+    private String[] allowedOrigins;
+
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")                                   // 모든 URL 경로에 이 정책 적용 (** = 하위 경로 전부)
-                .allowedOrigins("http://localhost:5173")             // 이 출처에서 온 요청만 허용 → 응답에 Allow-Origin 헤더가 붙음
+                .allowedOrigins(allowedOrigins)
                 .allowedMethods("GET", "POST", "PATCH", "DELETE")    // 허용 HTTP 메서드 (preflight 응답의 Allow-Methods)
                 .allowedHeaders("*");                                // 허용 요청 헤더 (preflight 응답의 Allow-Headers, 7주차 Authorization 대비)
         // "*"(모든 출처)를 쓰지 않는 이유 : 아무 사이트의 JS나 우리 응답을 읽을 수 있게 됨 + allowCredentials(true)와 함께 쓸 수 없음
